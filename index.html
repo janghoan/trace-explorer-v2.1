@@ -25,6 +25,7 @@
   --fn-1: #eda100; --fn-2: #e87ba4; --fn-3: #008300; --fn-4: #6250d6; --fn-5: #e34948; --fn-other: #b9b8b2;
   --good: #0ca30c; --critical: #d03b3b;
   /* CPI stack categories */
+  --heat: #d95f0e;
   --gutter: #efeee9; --gutter-rule: #b9b8b2; --code: #1d1d1b;
   --cat-base: #c9c8c1; --cat-branch: #eda100; --cat-pf_use: #1baf7a; --cat-l1_miss: #86b6ef; --cat-l2_miss: #1c5cab;
   --cat-frontend: #f5d38a; --cat-refill: #eda100; --cat-issue_wait: #a8dcc6; --cat-execute: #1baf7a;
@@ -36,6 +37,7 @@
     --cat-frontend: #8a6a1f; --cat-refill: #c98500; --cat-issue_wait: #2f6f58; --cat-execute: #199e70;
     --cat-mem_hit: #184f95; --cat-mem_replay: #256abf; --cat-mem_tlb: #9085e9; --cat-mem_l1_miss: #3987e5;
     --cat-mem_l2_miss: #86b6ef; --cat-mem_miss: #5598e7;
+    --heat: #f28e2b;
     --gutter: #20201e; --gutter-rule: #55544f; --code: #e8e7e3;
     --cat-base: #4a4945; --cat-branch: #c98500; --cat-pf_use: #199e70; --cat-l1_miss: #1c5cab; --cat-l2_miss: #6da7ec;
     color-scheme: dark;
@@ -50,6 +52,7 @@
     --cat-frontend: #8a6a1f; --cat-refill: #c98500; --cat-issue_wait: #2f6f58; --cat-execute: #199e70;
     --cat-mem_hit: #184f95; --cat-mem_replay: #256abf; --cat-mem_tlb: #9085e9; --cat-mem_l1_miss: #3987e5;
     --cat-mem_l2_miss: #86b6ef; --cat-mem_miss: #5598e7;
+    --heat: #f28e2b;
     --gutter: #20201e; --gutter-rule: #55544f; --code: #e8e7e3;
     --cat-base: #4a4945; --cat-branch: #c98500; --cat-pf_use: #199e70; --cat-l1_miss: #1c5cab; --cat-l2_miss: #6da7ec;
   color-scheme: dark;
@@ -104,9 +107,10 @@ button:hover { border-color: var(--accent); }
 .u-legend { font-size: 12px; color: var(--text-secondary); }
 .u-legend .u-series th { cursor: pointer; }
 @media (max-width: 900px) { #app { grid-template-columns: minmax(0, 1fr); } #side { position: static; max-height: none; } }
-.func-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; align-items: start; }
+.func-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
 .func-grid .tbl-wrap { max-height: 75vh; }
-@media (max-width: 1300px) { .func-grid { grid-template-columns: minmax(0, 1fr); } }
+/* side by side only when the instruction table's number columns fit; stacked, both tables share one screen */
+@media (max-width: 1499px) { .func-grid { grid-template-columns: minmax(0, 1fr); } .func-grid .tbl-wrap { max-height: 44vh; } }
 #src-file { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 #src-table { font-size: 12px; }
 #src-table td, #src-table th { padding: 2px 8px; border-bottom: none; }
@@ -115,9 +119,20 @@ button:hover { border-color: var(--accent); }
 #src-table td.code { white-space: pre; color: var(--code); font-size: 12.5px; }
 #src-table th.code-h { color: var(--text-muted); font-weight: 400; }
 #src-table tr.cold td.code { color: var(--text-muted); }
-#src-table tr:not(.cold):hover td.code, #src-table tr.hl td.code { background: var(--sel); }
+#src-table tr.mapped { cursor: pointer; }
+#src-table tr.mapped:hover td.code, #src-table tr.hl td.code { background: var(--sel); }
+#src-table td.heat, #src-table th.heat { width: 5px; min-width: 5px; padding: 0; }
+#src-table td.ln { border-left: none; }
+#src-table th.ln { border-left: none; }
+#src-table tr.fold td { color: var(--text-muted); background: var(--gutter); font-size: 11px; cursor: pointer; text-align: center; padding: 1px 8px; }
+#src-table tr.fold:hover td { color: var(--text-primary); }
+.src-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 12px; }
+.src-legend b { font-weight: 600; color: var(--code); }
+.src-legend .cold-sw { color: var(--text-muted); margin-right: -10px; }
+.heat-sw { display: inline-block; width: 5px; height: 12px; margin-right: 5px; vertical-align: -1px; border-radius: 1px;
+           background: linear-gradient(var(--heat), color-mix(in srgb, var(--heat) 15%, transparent)); }
 #src-table tr.hl td.g { background: var(--sel); }
-.gbar { position: relative; min-width: 64px; }
+.gbar { position: relative; min-width: 52px; }
 .gbar > i { position: absolute; left: 0; top: 2px; bottom: 2px; background: var(--bar); opacity: .7; border-radius: 2px; }
 .gbar > span { position: relative; }
 #src-file, #src-others { margin: 4px 0; overflow-wrap: anywhere; }
@@ -163,6 +178,10 @@ tr.cfg-diff td { background: var(--sel); }
         border: 1px solid var(--border); border-radius: 4px; padding: 1px 7px; margin-right: 4px; }
 .need-row { margin: 4px 0 8px; font-size: 13px; overflow-wrap: anywhere; }
 .need-row > span.item { display: inline-block; margin-right: 12px; }
+#func-table td.asm { max-width: 30ch; }
+#func-table td.asm > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#src-table tbody tr.cold:hover { background: none; }
+#func-table tr.cold td { color: var(--text-muted); }
 
 /* artifact page contract: side gutter, phone width */
 #side { padding-left: max(12px, env(safe-area-inset-left, 0px)); }
@@ -1203,7 +1222,9 @@ function renderSource(d) {
     $('#func-note').innerHTML = '소스 보기: ' + need('-g ELF', '가', 'xt ingest --debug-elf. 지금은 디스어셈블만 보여 줍니다. 막대 = 기준 run에서 함수 안 cycles 비중.');
     return;
   }
-  $('#func-note').textContent = '소스 줄을 누르면 그 줄의 명령어가, 명령어를 누르면 그 소스 줄이 강조됩니다. 왼쪽 회색 칸의 막대 = 기준 run에서 함수 안 cycles 비중.';
+  $('#func-note').innerHTML = '소스 줄을 누르면 그 줄의 명령어가, 명령어를 누르면 그 소스 줄이 강조됩니다.' +
+    `<span class="src-legend"><span><i class="heat-sw"></i>cycles 비중 (기준 run, 진할수록 큼)</span>` +
+    `<span><b>보통 글씨</b> 명령어가 배정된 줄 (선택 가능)</span><span class="cold-sw">흐린 글씨</span> <span>명령어 없는 줄: {, }, 주석, 컴파일러가 합친 줄</span></span>`;
   const extraKey = SRC_EXTRA[state.srcExtra] ? state.srcExtra : 'none';
   const [, getX, fmtX] = SRC_EXTRA[extraKey];
   $('#src-file').innerHTML = `<span>${esc(src.file)}${src.redacted ? ' (소스 원문 없음: 아래에서 파일을 불러오면 표시됩니다)' : src.readable ? '' : ' (파일을 읽을 수 없음)'}</span>
@@ -1225,27 +1246,60 @@ function renderSource(d) {
   let h = `<tr><th class="g num" title="기준 run ${esc(ref)}의 cycles">cycles</th>`;
   for (const n of others) h += `<th class="g num" title="${esc(n)} − ${esc(ref)}">Δ ${esc(n)}</th>`;
   if (getX) for (const n of order) h += `<th class="g num">${esc(SRC_EXTRA[extraKey][0])} <span class="muted">${esc(n)}</span></th>`;
-  $('#src-table thead').innerHTML = h + `<th class="ln">줄</th><th class="code-h">${esc(src.file.split('/').pop())}</th></tr>`;
+  $('#src-table thead').innerHTML = h + `<th class="heat"></th><th class="ln">줄</th><th class="code-h">${esc(src.file.split('/').pop())}</th></tr>`;
   const tot = src.lines.reduce((s, l) => s + (l.runs[ref]?.cycles ?? 0), 0) || 1;
   const tb = $('#src-table tbody');
   tb.innerHTML = '';
-  for (const l of src.lines) {
+  const ncols = 1 + others.length + (getX ? order.length : 0) + 3;
+  const maxShare = Math.max(...src.lines.map((l) => (l.runs[ref]?.cycles ?? 0) / tot), 1e-9);
+  // runs of FOLD_MIN or more lines without instructions fold into one row (click to open)
+  const FOLD_MIN = 6;
+  const L = src.lines;
+  let openTo = -1;   // inside an opened run: no folding until its end
+  for (let i = 0; i < L.length; i++) {
+    if (!L[i].pcs.length && i > openTo) {
+      let j = i;
+      while (j < L.length && !L[j].pcs.length) j++;
+      if (j - i >= FOLD_MIN && i > 0 && j < L.length && !state.srcOpenFolds?.has(L[i].no)) {
+        const tr = document.createElement('tr');
+        tr.className = 'fold';
+        tr.innerHTML = `<td colspan="${ncols}">⋯ ${j - i}줄 접힘 (${L[i].no}–${L[j - 1].no}, 명령어 없음) · 눌러서 펼치기</td>`;
+        const start = L[i].no;
+        tr.onclick = () => { (state.srcOpenFolds ||= new Set()).add(start); renderSource(d); };
+        tb.appendChild(tr);
+        i = j - 1;
+        continue;
+      }
+      openTo = j - 1;
+    }
+    const l = L[i];
     const tr = document.createElement('tr');
     tr.dataset.line = l.no;
-    const hot = l.pcs.length > 0;
-    if (!hot) tr.className = 'cold';
-    const share = (l.runs[ref]?.cycles ?? 0) / tot;
-    let html = hot
-      ? `<td class="g num gbar"><i style="width:${(share * 100).toFixed(1)}%"></i><span>${fmtN(l.runs[ref]?.cycles ?? 0)}</span></td>`
+    const mapped = l.pcs.length > 0;
+    const cyc = l.runs[ref]?.cycles ?? 0;
+    const busy = mapped && order.some((n) => (l.runs[n]?.cycles ?? 0) > 0);
+    tr.className = mapped ? 'mapped' : 'cold';
+    tr.title = mapped ? `이 줄의 명령어 ${l.pcs.length}개 · 누르면 오른쪽 표에서 강조` : '이 줄에 배정된 명령어 없음';
+    const share = cyc / tot;
+    let html = busy
+      ? `<td class="g num gbar"><i style="width:${(share * 100).toFixed(1)}%"></i><span>${fmtN(cyc)}</span></td>`
       : '<td class="g"></td>';
-    for (const n of others) html += hot ? deltaCell(l.runs[ref]?.cycles, l.runs[n]?.cycles).replace('<td class="num', '<td class="g num') : '<td class="g"></td>';
-    if (getX) for (const n of order) {
-      const v = hot ? getX(l.runs[n]) : null;
-      html += `<td class="g num">${v == null ? '' : fmtX(v)}</td>`;
+    for (const n of others) {
+      const a = l.runs[ref]?.cycles ?? 0, b = l.runs[n]?.cycles ?? 0;
+      const dv = a ? b / a - 1 : null;
+      html += busy && dv != null && Math.abs(dv) >= 0.0005
+        ? `<td class="g num ${dv < 0 ? 'pos' : 'neg'}">${fmtPct(dv)}</td>`
+        : busy && !a && b ? '<td class="g num neg">새로 생김</td>' : '<td class="g"></td>';
     }
+    if (getX) for (const n of order) {
+      const v = busy ? getX(l.runs[n]) : null;
+      html += `<td class="g num">${v == null || v === 0 ? '' : fmtX(v)}</td>`;
+    }
+    const heat = cyc > 0 ? Math.max(12, Math.round(100 * Math.sqrt(share / maxShare))) : 0;
+    html += `<td class="heat"${heat ? ` style="background:color-mix(in srgb, var(--heat) ${heat}%, transparent)"` : ''}></td>`;
     html += `<td class="ln">${l.no}</td><td class="code">${esc(l.text)}</td>`;
     tr.innerHTML = html;
-    if (hot) tr.onclick = () => { highlightLine(l.no, false); highlightPcs(l.pcs, true); };
+    if (mapped) tr.onclick = () => { highlightLine(l.no, false); highlightPcs(l.pcs, true); };
     tb.appendChild(tr);
   }
   $('#src-others').textContent = src.other_files.length
@@ -1254,6 +1308,7 @@ function renderSource(d) {
 }
 
 async function openFunc(name, pc) {
+  if (name !== state.func) state.srcOpenFolds = null;
   state.func = name; state.pc = pc;
   writeHash();
   if (name === 'other') { $('#func-panel').hidden = true; return; }
@@ -1278,12 +1333,15 @@ async function openFunc(name, pc) {
     tr.dataset.pc = ins.pc;
     const share = (ins.runs[ref]?.cycles ?? 0) / tot;
     const lineCell = d.source ? `<td class="num muted">${ins.file === d.source.file ? ins.line : ins.file ? ins.file.split('/').pop() + ':' + ins.line : ''}</td>` : '';
-    let html = `<td>${ins.pc}</td><td class="bar"><i style="width:${(share * 100).toFixed(1)}%"></i><span>${esc(ins.asm)}</span></td>${lineCell}`;
+    let html = `<td>${ins.pc}</td><td class="bar asm" title="${esc(ins.asm)}"><i style="width:${(share * 100).toFixed(1)}%"></i><span>${esc(ins.asm.replace(/\s+#.*$/, '').replace(/\s+<[^>]*\+0x[0-9a-f]{6,}>$/, ''))}</span></td>${lineCell}`;
+    // never executed in any shown run: dim row, empty cells instead of a row of dashes
+    const ran = order.some((n) => (ins.runs[n]?.inst ?? ins.runs[n]?.cycles ?? 0) > 0);
     for (const [k, , f] of DIS_COLS) {
-      for (const n of order) html += `<td class="num">${f(ins.runs[n]?.[k] ?? null)}</td>`;
-      if (k === 'cycles') for (const n of others) html += deltaCell(ins.runs[ref]?.cycles, ins.runs[n]?.cycles);
+      for (const n of order) html += ran ? `<td class="num">${f(ins.runs[n]?.[k] ?? null)}</td>` : '<td></td>';
+      if (k === 'cycles') for (const n of others) html += ran ? deltaCell(ins.runs[ref]?.cycles, ins.runs[n]?.cycles) : '<td></td>';
     }
     tr.innerHTML = html;
+    if (!ran) { tr.classList.add('cold'); tr.title = '이 구간에서 실행되지 않은 명령어'; }
     if (ins.pc === pc) { tr.classList.add('sel'); selRow = tr; selLine = ins.file === d.source?.file ? ins.line : null; }
     tr.onclick = () => {
       state.pc = ins.pc; writeHash();
